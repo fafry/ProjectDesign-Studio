@@ -1,0 +1,13 @@
+[package]
+name = "pd-media"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ab_glyph.workspace = true
+chrono.workspace = true
+image.workspace = true
+pd-core = { path = "../pd-core" }
+serde_json.workspace = true
+zip.workspace = true

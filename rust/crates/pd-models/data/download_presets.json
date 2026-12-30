@@ -1,0 +1,89 @@
+{
+  "sd15_core": {
+    "id": "sd15_core",
+    "title": "Базовый набор SD 1.5 (рекомендуется)",
+    "description": "epiCRealism + ControlNet Depth/Canny + VAE + Depth-Anything-V2 + IP-Adapter Plus SD 1.5.",
+    "approx_gb": 7.5,
+    "recommended": true,
+    "items": [
+      {
+        "repo_id": "emilianJR/epiCRealism",
+        "type": "snapshot",
+        "label": "epiCRealism (SD 1.5)"
+      },
+      {
+        "repo_id": "lllyasviel/control_v11f1p_sd15_depth",
+        "type": "snapshot",
+        "label": "ControlNet Depth"
+      },
+      {
+        "repo_id": "lllyasviel/control_v11p_sd15_canny",
+        "type": "snapshot",
+        "label": "ControlNet Canny"
+      },
+      {
+        "repo_id": "stabilityai/sd-vae-ft-mse",
+        "type": "snapshot",
+        "label": "SD VAE ft-mse"
+      },
+      {
+        "repo_id": "depth-anything/Depth-Anything-V2-Small-hf",
+        "type": "snapshot",
+        "label": "Depth-Anything-V2"
+      },
+      {
+        "repo_id": "h94/IP-Adapter",
+        "type": "snapshot",
+        "label": "IP-Adapter Plus SD 1.5",
+        "allow_patterns": [
+          "models/ip-adapter-plus_sd15.safetensors",
+          "models/image_encoder/*"
+        ]
+      }
+    ]
+  },
+  "editor_aux": {
+    "id": "editor_aux",
+    "title": "Редактор объектов (LaMa + OWL-ViT)",
+    "description": "Удаление лишних предметов кистью (Big-LaMa) и автоопределение мебели на фото (OWL-ViT).",
+    "approx_gb": 1.2,
+    "recommended": false,
+    "items": [
+      {
+        "repo_id": "fashn-ai/LaMa",
+        "type": "file",
+        "filename": "big-lama.pt",
+        "label": "Big-LaMa"
+      },
+      {
+        "repo_id": "google/owlvit-base-patch32",
+        "type": "snapshot",
+        "label": "OWL-ViT"
+      }
+    ]
+  },
+  "sdxl_pro": {
+    "id": "sdxl_pro",
+    "title": "Экспериментальный SDXL (Pro HD)",
+    "description": "RealVisXL V4.0 + SDXL VAE fix + ControlNet Union ProMax (для 8+ ГБ VRAM).",
+    "approx_gb": 12.0,
+    "recommended": false,
+    "items": [
+      {
+        "repo_id": "SG161222/RealVisXL_V4.0",
+        "type": "snapshot",
+        "label": "RealVisXL V4.0"
+      },
+      {
+        "repo_id": "madebyollin/sdxl-vae-fp16-fix",
+        "type": "snapshot",
+        "label": "SDXL VAE fp16-fix"
+      },
+      {
+        "repo_id": "xinsir/controlnet-union-sdxl-1.0",
+        "type": "snapshot",
+        "label": "ControlNet Union ProMax"
+      }
+    ]
+  }
+}

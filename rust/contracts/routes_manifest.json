@@ -1,0 +1,1408 @@
+{
+  "source": "ProjectDesign App/backend/main.py",
+  "version": "2.2.0",
+  "extraction": "static_ast",
+  "total_routes": 80,
+  "by_target": {
+    "static_rust": 8,
+    "phase2_rust": 48,
+    "hybrid_rust_health": 1,
+    "python_ai_worker": 15,
+    "phase3_rust_media": 5,
+    "phase2_rust_desktop": 3
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/hq-models/{filename}",
+      "handler": "serve_hq_or_fallback_model",
+      "line": 786,
+      "is_async": false,
+      "include_in_schema": false,
+      "params": [
+        {
+          "name": "filename",
+          "annotation": "str"
+        }
+      ],
+      "summary": "Отдаёт high-detail CC0-модель .glb, если скачана в assets_hq/models, иначе — базовую из /models.",
+      "target": "static_rust"
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "handler": "serve_frontend",
+      "line": 1178,
+      "is_async": false,
+      "include_in_schema": false,
+      "params": [],
+      "summary": "",
+      "target": "static_rust"
+    },
+    {
+      "method": "GET",
+      "path": "/styles.css",
+      "handler": "serve_frontend_css",
+      "line": 1186,
+      "is_async": false,
+      "include_in_schema": false,
+      "params": [],
+      "summary": "",
+      "target": "static_rust"
+    },
+    {
+      "method": "GET",
+      "path": "/app.js",
+      "handler": "serve_frontend_js",
+      "line": 1194,
+      "is_async": false,
+      "include_in_schema": false,
+      "params": [],
+      "summary": "",
+      "target": "static_rust"
+    },
+    {
+      "method": "GET",
+      "path": "/scene3d.js",
+      "handler": "serve_frontend_scene3d_js",
+      "line": 1202,
+      "is_async": false,
+      "include_in_schema": false,
+      "params": [],
+      "summary": "",
+      "target": "static_rust"
+    },
+    {
+      "method": "GET",
+      "path": "/manifest.json",
+      "handler": "serve_manifest_json",
+      "line": 1210,
+      "is_async": false,
+      "include_in_schema": false,
+      "params": [],
+      "summary": "",
+      "target": "static_rust"
+    },
+    {
+      "method": "GET",
+      "path": "/motion.css",
+      "handler": "serve_frontend_motion_css",
+      "line": 1218,
+      "is_async": false,
+      "include_in_schema": false,
+      "params": [],
+      "summary": "",
+      "target": "static_rust"
+    },
+    {
+      "method": "GET",
+      "path": "/ui-kit.js",
+      "handler": "serve_frontend_ui_kit_js",
+      "line": 1226,
+      "is_async": false,
+      "include_in_schema": false,
+      "params": [],
+      "summary": "",
+      "target": "static_rust"
+    },
+    {
+      "method": "GET",
+      "path": "/api/network-info",
+      "handler": "api_network_info",
+      "line": 1234,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [],
+      "summary": "Возвращает локальные Wi-Fi IPv4 адреса ПК для быстрого подключения Android-клиента.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "GET",
+      "path": "/api/health",
+      "handler": "api_health",
+      "line": 1264,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [],
+      "summary": "Возвращает состояние бэкенда, GPU и поддерживаемых стилей/комнат/AI-движков.",
+      "target": "hybrid_rust_health"
+    },
+    {
+      "method": "GET",
+      "path": "/api/styles",
+      "handler": "api_styles",
+      "line": 1285,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [],
+      "summary": "Возвращает все доступные стили интерьера, включая свободный режим «Без стиля».",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guide",
+      "handler": "api_guide",
+      "line": 1310,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [],
+      "summary": "Возвращает SVG-схему и памятку для съёмки фото и видео-обзора.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "GET",
+      "path": "/api/seeds",
+      "handler": "api_list_seeds",
+      "line": 1330,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [],
+      "summary": "Возвращает сохранённые сиды с диска.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "POST",
+      "path": "/api/seeds/random",
+      "handler": "api_random_seed",
+      "line": 1336,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [],
+      "summary": "Генерирует случайный Seed БЕЗ запуска генерации рендера.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "POST",
+      "path": "/api/seeds/save",
+      "handler": "api_save_seed",
+      "line": 1342,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "req",
+          "annotation": "SeedSaveRequest"
+        }
+      ],
+      "summary": "Сохраняет Seed с пользовательской подписью.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/seeds/{seed_val}",
+      "handler": "api_delete_seed",
+      "line": 1349,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "seed_val",
+          "annotation": "int"
+        }
+      ],
+      "summary": "Удаляет Seed из сохранённых.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions",
+      "handler": "api_create_session",
+      "line": 1356,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "req",
+          "annotation": "CreateSessionRequest | None"
+        }
+      ],
+      "summary": "Создаёт новую рабочую сессию проектирования.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sessions/{sid}",
+      "handler": "api_get_session",
+      "line": 1366,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        }
+      ],
+      "summary": "Возвращает текущее состояние сессии.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sessions/{sid}/progress",
+      "handler": "api_get_session_progress",
+      "line": 1395,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        }
+      ],
+      "summary": "Возвращает живой прогресс выполнения длительной операции (генерация / оценка / рендер) и свободную VRAM.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{sid}/media/photos",
+      "handler": "api_upload_photos",
+      "line": 1496,
+      "is_async": true,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "files",
+          "annotation": "list[UploadFile]"
+        }
+      ],
+      "summary": "Загружает 1 или несколько фотографий помещения в сессию с автоупорядочиванием.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{sid}/media/video",
+      "handler": "api_upload_video",
+      "line": 1567,
+      "is_async": true,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "file",
+          "annotation": "UploadFile"
+        },
+        {
+          "name": "target_frames",
+          "annotation": "int"
+        }
+      ],
+      "summary": "Извлекает ключевые кадры из загруженного видео-обзора комнаты.",
+      "target": "python_ai_worker"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{sid}/stop",
+      "handler": "api_stop_generation",
+      "line": 1633,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "req",
+          "annotation": "StopGenerationRequest | None"
+        }
+      ],
+      "summary": "Останавливает активную генерацию на текущем шаге и при unload=True полностью очищает VRAM/RAM моделей.",
+      "target": "python_ai_worker"
+    },
+    {
+      "method": "POST",
+      "path": "/api/gpu/unload",
+      "handler": "api_unload_gpu_models",
+      "line": 1668,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [],
+      "summary": "Принудительно выгружает все кэшированные AI-модели (если GPU не занят генерацией).",
+      "target": "python_ai_worker"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{sid}/estimate-dimensions",
+      "handler": "api_estimate_dimensions",
+      "line": 1681,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "req",
+          "annotation": "EstimateDimensionsRequest"
+        }
+      ],
+      "summary": "Автоматически оценивает габариты помещения по загруженным фото/видео (VGGT).",
+      "target": "python_ai_worker"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{sid}/analyze",
+      "handler": "api_analyze_session",
+      "line": 1858,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "req",
+          "annotation": "AnalyzeRequest"
+        }
+      ],
+      "summary": "Анализирует выбранные фото комнаты (CV + Gemini/fallback архитектор) и строит план.",
+      "target": "python_ai_worker"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{sid}/generate",
+      "handler": "api_generate_variants",
+      "line": 1897,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "req",
+          "annotation": "GenerateRequest"
+        }
+      ],
+      "summary": "Запускает выборочную генерацию дизайн-вариантов (по 1 фото, N выбранным ракурсам или без фото)",
+      "target": "python_ai_worker"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{sid}/active-variant",
+      "handler": "api_select_active_variant",
+      "line": 2219,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "req",
+          "annotation": "SelectVariantRequest"
+        }
+      ],
+      "summary": "Выбирает активный вариант стиля для 3D-рендера, чертежа, сметы и PDF.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{sid}/technical-scene-from-design",
+      "handler": "api_rebuild_technical_scene",
+      "line": 2250,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "req",
+          "annotation": "RebuildTechSceneRequest | None"
+        }
+      ],
+      "summary": "Распознаёт мебель только по выбранным ракурсам дизайна и собирает техсцену (или пустую комнату).",
+      "target": "python_ai_worker"
+    },
+    {
+      "method": "GET",
+      "path": "/api/layout-catalog",
+      "handler": "api_layout_catalog",
+      "line": 2374,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [],
+      "summary": "Возвращает каталог 3D-объектов мебели для интерактивного конструктора расстановки.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sessions/{sid}/layout-3d",
+      "handler": "api_get_layout_3d",
+      "line": 2380,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "reset",
+          "annotation": "bool"
+        }
+      ],
+      "summary": "Возвращает 3D-расстановку мебели сессии (пользовательскую или из активного варианта).",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{sid}/layout-3d",
+      "handler": "api_save_layout_3d",
+      "line": 2405,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "req",
+          "annotation": "SaveLayoutRequest"
+        }
+      ],
+      "summary": "Сохраняет изменённую пользователем 3D-расстановку мебели в сессию.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{sid}/layout-preview-maps",
+      "handler": "api_preview_layout_maps",
+      "line": 2664,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "req",
+          "annotation": "RenderFromLayoutRequest"
+        }
+      ],
+      "summary": "Формирует карты глубины и контуров (ControlNet preview) для текущей 3D-расстановки и камеры.",
+      "target": "python_ai_worker"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{sid}/render-from-layout",
+      "handler": "api_render_from_layout",
+      "line": 2676,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "req",
+          "annotation": "RenderFromLayoutRequest"
+        }
+      ],
+      "summary": "Генерирует фотореалистичную визуализацию строго по 3D-расстановке мебели и положению камеры:",
+      "target": "python_ai_worker"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/sessions/{sid}/layout-gallery/{shot_id}",
+      "handler": "api_delete_layout_gallery_shot",
+      "line": 3237,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "shot_id",
+          "annotation": "str"
+        },
+        {
+          "name": "style",
+          "annotation": "str | None"
+        }
+      ],
+      "summary": "Удаляет один сохранённый ракурс из галереи комнаты.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{sid}/layout-gallery/{shot_id}/set-reference",
+      "handler": "api_set_layout_gallery_reference",
+      "line": 3260,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "shot_id",
+          "annotation": "str"
+        },
+        {
+          "name": "style",
+          "annotation": "str | None"
+        }
+      ],
+      "summary": "Назначает выбранный ракурс галереи главным эталоном стиля для всех следующих ракурсов и 360°-сферы.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{sid}/layout-gallery/{shot_id}/upscale",
+      "handler": "api_upscale_layout_gallery_shot",
+      "line": 3276,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "shot_id",
+          "annotation": "str"
+        },
+        {
+          "name": "req",
+          "annotation": "GalleryUpscaleRequest"
+        }
+      ],
+      "summary": "Выполняет быстрый тайловый ControlNet Hires-апскейл (1.5×) выбранного кадра галереи.",
+      "target": "python_ai_worker"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/sessions/{sid}/layout-gallery",
+      "handler": "api_clear_layout_gallery",
+      "line": 3337,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "style",
+          "annotation": "str | None"
+        }
+      ],
+      "summary": "Очищает галерею сохранённых ракурсов (для стиля или целиком).",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/sessions/{sid}/layout-gallery/{shot_id}",
+      "handler": "api_update_layout_gallery_shot",
+      "line": 3354,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "shot_id",
+          "annotation": "str"
+        },
+        {
+          "name": "req",
+          "annotation": "UpdateGalleryShotRequest"
+        }
+      ],
+      "summary": "Обновляет метаданные ракурса каталога (название, подпись, участие в PDF).",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{sid}/catalogs",
+      "handler": "api_create_catalog",
+      "line": 3378,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "req",
+          "annotation": "CreateCatalogRequest"
+        }
+      ],
+      "summary": "Создаёт новый именованный каталог ракурсов внутри текущей сессии.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/sessions/{sid}/catalogs/{catalog_id}",
+      "handler": "api_rename_catalog",
+      "line": 3418,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "catalog_id",
+          "annotation": "str"
+        },
+        {
+          "name": "req",
+          "annotation": "UpdateCatalogRequest"
+        }
+      ],
+      "summary": "Переименовывает существующий каталог ракурсов.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/sessions/{sid}/catalogs/{catalog_id}",
+      "handler": "api_delete_catalog",
+      "line": 3431,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "catalog_id",
+          "annotation": "str"
+        }
+      ],
+      "summary": "Удаляет каталог и его ракурсы (сохраняя остальные каталоги сессии).",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{sid}/layout-gallery/upscale-all",
+      "handler": "api_upscale_catalog_all",
+      "line": 3454,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "req",
+          "annotation": "CatalogUpscaleAllRequest"
+        }
+      ],
+      "summary": "Последовательно выполняет Hires-апскейл всех неапскейленных кадров выбранного каталога.",
+      "target": "python_ai_worker"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{sid}/layout-gallery/reorder",
+      "handler": "api_reorder_layout_gallery",
+      "line": 3544,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "req",
+          "annotation": "ReorderGalleryRequest"
+        }
+      ],
+      "summary": "Изменяет порядок ракурсов в каталоге и PDF-альбоме.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{sid}/layout-gallery/collage",
+      "handler": "api_create_layout_collage",
+      "line": 3640,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "req",
+          "annotation": "CreateCollageRequest"
+        }
+      ],
+      "summary": "Собирает презентационный коллаж высокого разрешения из выбранных ракурсов каталога.",
+      "target": "phase3_rust_media"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/sessions/{sid}/layout-gallery/collage/{collage_id}",
+      "handler": "api_delete_layout_collage",
+      "line": 3716,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "collage_id",
+          "annotation": "str"
+        }
+      ],
+      "summary": "Удаляет сохранённый коллаж из сессии.",
+      "target": "phase3_rust_media"
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects",
+      "handler": "api_list_saved_projects",
+      "line": 3728,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [],
+      "summary": "Возвращает список проектов, сохранённых пользователем на диск.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{sid}/save-project",
+      "handler": "api_save_project_to_disk",
+      "line": 3734,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "req",
+          "annotation": "SaveProjectDiskRequest | None"
+        }
+      ],
+      "summary": "Явно сохраняет текущий проект (включая актуальные pdf_options) на диск.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/sessions/{sid}/pdf-options",
+      "handler": "api_update_pdf_options",
+      "line": 3749,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "req",
+          "annotation": "UpdatePdfOptionsRequest"
+        }
+      ],
+      "summary": "Сохраняет настройки оформления и разделов PDF в сессии без запуска экспорта.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/{project_id}/load",
+      "handler": "api_load_project_from_disk",
+      "line": 3757,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "project_id",
+          "annotation": "str"
+        }
+      ],
+      "summary": "Загружает ранее сохранённый проект с диска в новую активную сессию.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/projects/{project_id}",
+      "handler": "api_delete_saved_project",
+      "line": 3767,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "project_id",
+          "annotation": "str"
+        }
+      ],
+      "summary": "Удаляет сохранённый проект с диска.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{sid}/render-360-panorama",
+      "handler": "api_render_360_panorama",
+      "line": 3797,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "req",
+          "annotation": "Render360PanoramaRequest"
+        }
+      ],
+      "summary": "Генерирует бесшовную 360° equirectangular-панораму комнаты (2:1)",
+      "target": "python_ai_worker"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{sid}/upscale-3d-scene",
+      "handler": "api_upscale_3d_scene",
+      "line": 4002,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "req",
+          "annotation": "Upscale3DSceneRequest"
+        }
+      ],
+      "summary": "Выполняет бесшовный тайловый Hires-апскейл готовой 360°-панорамы или 3D-сцены (устраняет мыло и лесенки).",
+      "target": "python_ai_worker"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sessions/{sid}/3d-payload",
+      "handler": "api_get_3d_payload",
+      "line": 4169,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "view_idx",
+          "annotation": "int"
+        },
+        {
+          "name": "allow_depth_model",
+          "annotation": "bool"
+        },
+        {
+          "name": "use_triposr",
+          "annotation": "bool"
+        },
+        {
+          "name": "scene_source",
+          "annotation": "str"
+        }
+      ],
+      "summary": "Возвращает полный объёмный 3D payload (Depth Unprojection) для выбранного источника ('photo' или 'layout').",
+      "target": "python_ai_worker"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{sid}/regenerate-object",
+      "handler": "api_regenerate_object",
+      "line": 4282,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "req",
+          "annotation": "RegenerateObjectRequest"
+        }
+      ],
+      "summary": "Перегенерирует выбранную пользователем область (mask_data_url, bbox_norm или uv) на указанном ракурсе.",
+      "target": "python_ai_worker"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{sid}/undo",
+      "handler": "api_undo_object_edit",
+      "line": 4417,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        }
+      ],
+      "summary": "Откатывает последнюю точечную перегенерацию объекта.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sessions/{sid}/floorplan",
+      "handler": "api_get_floorplan",
+      "line": 4468,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        }
+      ],
+      "summary": "Возвращает 2D-чертёж планировки высокого разрешения по живой техсцене layout_3d (PNG).",
+      "target": "phase3_rust_media"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/sessions/{sid}/estimate",
+      "handler": "api_update_estimate",
+      "line": 4489,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "req",
+          "annotation": "UpdateEstimateRequest"
+        }
+      ],
+      "summary": "Сохраняет пользовательскую смету (ручные цены, новые пункты, ссылки на товары) или сбрасывает к авторасчёту.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sessions/{sid}/pdf",
+      "handler": "api_get_pdf",
+      "line": 4680,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        }
+      ],
+      "summary": "Генерирует и отдаёт PDF-отчёт для активного варианта (совместимый GET).",
+      "target": "phase3_rust_media"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{sid}/pdf",
+      "handler": "api_export_custom_pdf",
+      "line": 4692,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "req",
+          "annotation": "ExportPdfRequest"
+        }
+      ],
+      "summary": "Генерирует многостраничный PDF-альбом с выбранными кадрами каталога, обложкой и коллажем.",
+      "target": "phase3_rust_media"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sessions/{sid}/download-design",
+      "handler": "api_download_design_bundle",
+      "line": 4705,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "style",
+          "annotation": "str | None"
+        },
+        {
+          "name": "scene_source",
+          "annotation": "str"
+        }
+      ],
+      "summary": "Скачивает готовый дизайн-проект целиком в одном ZIP-архиве (рендеры PNG + 2D-чертёж + PDF + смета CSV).",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sessions/{sid}/logs",
+      "handler": "api_get_session_logs",
+      "line": 4802,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "limit",
+          "annotation": "int"
+        },
+        {
+          "name": "level",
+          "annotation": "str | None"
+        }
+      ],
+      "summary": "Возвращает журнал операций сессии (тайминги, шаги GPU/AI, ошибки клиента и сервера).",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{sid}/logs/client",
+      "handler": "api_post_client_log",
+      "line": 4817,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "req",
+          "annotation": "ClientLogEntryRequest"
+        }
+      ],
+      "summary": "Сохраняет клиентскую запись (JS-ошибка или шаг UI) в общий журнал операций.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/sessions/{sid}/logs",
+      "handler": "api_clear_session_logs",
+      "line": 4833,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        }
+      ],
+      "summary": "Очищает журнал операций текущей сессии.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sessions/{sid}/logs/export.zip",
+      "handler": "api_export_session_logs_zip",
+      "line": 4841,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        }
+      ],
+      "summary": "Упаковывает журнал операций и диагностику в ZIP-архив (сохраняет копию в logs/ и отдаёт на скачивание).",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "GET",
+      "path": "/api/export-info",
+      "handler": "api_export_info",
+      "line": 4854,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [],
+      "summary": "Возвращает корневую папку сохранения результатов проекта.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "GET",
+      "path": "/api/models/catalog",
+      "handler": "api_models_catalog",
+      "line": 4862,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [],
+      "summary": "Возвращает каталог встроенных, найденных локально и пользовательских моделей (ключи замаскированы).",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "POST",
+      "path": "/api/models/cache-dir",
+      "handler": "api_models_set_cache_dir",
+      "line": 4868,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "request",
+          "annotation": "Request"
+        },
+        {
+          "name": "req",
+          "annotation": "SetCacheDirRequest"
+        }
+      ],
+      "summary": "Меняет целевую папку хранения и загрузки моделей HF_HOME без перезапуска (loopback-only).",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "POST",
+      "path": "/api/models/scan",
+      "handler": "api_models_scan",
+      "line": 4880,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "request",
+          "annotation": "Request"
+        },
+        {
+          "name": "req",
+          "annotation": "ScanModelsRequest"
+        }
+      ],
+      "summary": "Добавляет папку пользователя в список автопоиска и сканирует её на .safetensors/.ckpt/Diffusers.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "POST",
+      "path": "/api/models/profiles",
+      "handler": "api_models_upsert_profile",
+      "line": 4893,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "req",
+          "annotation": "SaveModelProfileRequest"
+        }
+      ],
+      "summary": "Создаёт или обновляет профиль кастомной локальной модели или внешнего API.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/models/profiles/{profile_id}",
+      "handler": "api_models_delete_profile",
+      "line": 4903,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "profile_id",
+          "annotation": "str"
+        }
+      ],
+      "summary": "Удаляет пользовательский профиль модели.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "POST",
+      "path": "/api/models/active",
+      "handler": "api_models_set_active",
+      "line": 4911,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "req",
+          "annotation": "SetActiveModelRequest"
+        }
+      ],
+      "summary": "Выбирает активный профиль модели (пустая строка — встроенный SD 1.5 по умолчанию).",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "POST",
+      "path": "/api/models/test",
+      "handler": "api_models_test",
+      "line": 4921,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "req",
+          "annotation": "TestModelRequest"
+        }
+      ],
+      "summary": "Проверяет доступность локального файла/папки/repo_id или внешнего HTTP API.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "POST",
+      "path": "/api/models/download-preset",
+      "handler": "api_models_download_preset",
+      "line": 4953,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "request",
+          "annotation": "Request"
+        },
+        {
+          "name": "req",
+          "annotation": "DownloadPresetRequest"
+        }
+      ],
+      "summary": "Запускает фоновую загрузку заготовленного набора моделей в текущий HF_HOME.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "GET",
+      "path": "/api/models/download-status",
+      "handler": "api_models_download_status",
+      "line": 4967,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [],
+      "summary": "Возвращает прогресс загрузки набора моделей и актуальные статусы пресетов.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "POST",
+      "path": "/api/models/download-cancel",
+      "handler": "api_models_download_cancel",
+      "line": 4976,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [],
+      "summary": "Останавливает текущую загрузку моделей.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "POST",
+      "path": "/api/pick-model-file",
+      "handler": "api_pick_model_file",
+      "line": 4982,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "request",
+          "annotation": "Request"
+        }
+      ],
+      "summary": "Открывает системный диалог выбора .safetensors/.ckpt файла (loopback-only).",
+      "target": "phase2_rust_desktop"
+    },
+    {
+      "method": "POST",
+      "path": "/api/pick-folder",
+      "handler": "api_pick_folder",
+      "line": 5022,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "request",
+          "annotation": "Request"
+        }
+      ],
+      "summary": "Открывает системный диалог выбора папки на локальной машине (loopback-only subprocess для tkinter).",
+      "target": "phase2_rust_desktop"
+    },
+    {
+      "method": "POST",
+      "path": "/api/open-folder",
+      "handler": "api_open_folder",
+      "line": 5056,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "request",
+          "annotation": "Request"
+        },
+        {
+          "name": "body",
+          "annotation": "dict[str, Any]"
+        }
+      ],
+      "summary": "Открывает папку в проводнике Windows (только loopback).",
+      "target": "phase2_rust_desktop"
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{sid}/export-to-disk",
+      "handler": "api_export_to_disk",
+      "line": 5074,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "request",
+          "annotation": "Request"
+        },
+        {
+          "name": "body",
+          "annotation": "dict[str, Any]"
+        }
+      ],
+      "summary": "Сохраняет PDF / ZIP / PNG-коллаж / CSV в Project_Results/ или выбранную пользователем папку.",
+      "target": "phase2_rust"
+    },
+    {
+      "method": "GET",
+      "path": "/api/media/{sid}/{filename}",
+      "handler": "api_get_media",
+      "line": 5155,
+      "is_async": false,
+      "include_in_schema": true,
+      "params": [
+        {
+          "name": "sid",
+          "annotation": "str"
+        },
+        {
+          "name": "filename",
+          "annotation": "str"
+        }
+      ],
+      "summary": "Безопасно отдаёт сохранённое изображение из runtime_media с запретом кэширования.",
+      "target": "phase2_rust"
+    }
+  ]
+}

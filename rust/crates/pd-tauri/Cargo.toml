@@ -1,0 +1,17 @@
+[package]
+name = "pd-tauri"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[build-dependencies]
+tauri-build = "2.8.1"
+
+[dependencies]
+anyhow.workspace = true
+pd-core = { path = "../pd-core" }
+pd-server = { path = "../pd-server" }
+tauri = "2.13.1"
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

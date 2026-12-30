@@ -1,0 +1,13 @@
+# Rust build artifacts
+/target/
+target/
+**/*.rs.bk
+*.pdb
+
+# Tauri generated schemas
+/crates/pd-tauri/gen/
+
+# Local runtime & temp artifacts
+*.log
+*.tmp
+.env

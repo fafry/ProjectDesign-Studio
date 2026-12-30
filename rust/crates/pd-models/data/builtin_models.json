@@ -1,0 +1,34 @@
+[
+  {
+    "id": "builtin:sd15:epicrealism",
+    "name": "SD 1.5 — epiCRealism (по умолчанию)",
+    "engine": "sd15",
+    "model_ref": "emilianJR/epiCRealism",
+    "description": "Основная рекомендуемая модель для 8 ГБ VRAM (до 768 px, + IP-Adapter Plus).",
+    "experimental": false
+  },
+  {
+    "id": "builtin:sdxl_turbo:realvis",
+    "name": "SDXL Турбо — RealVisXL V4.0 (8 шаг.)",
+    "engine": "sdxl_turbo",
+    "model_ref": "realvis",
+    "description": "Быстрый SDXL до 1024 px с естественным светом (экспериментальный).",
+    "experimental": true
+  },
+  {
+    "id": "builtin:sdxl:realvis",
+    "name": "SDXL Pro HD — RealVisXL V4.0 (24 шаг.)",
+    "engine": "sdxl",
+    "model_ref": "realvis",
+    "description": "Максимальный фотореализм, чистые матовые стены (экспериментальный).",
+    "experimental": true
+  },
+  {
+    "id": "builtin:sdxl:juggernaut",
+    "name": "SDXL Pro HD — Juggernaut-XL v9 (24 шаг.)",
+    "engine": "sdxl",
+    "model_ref": "juggernaut",
+    "description": "Выразительный контраст и богатые фактуры (экспериментальный).",
+    "experimental": true
+  }
+]
