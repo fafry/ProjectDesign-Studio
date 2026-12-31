@@ -21,6 +21,7 @@ clap.workspace = true
 futures-util.workspace = true
 http.workspace = true
 image.workspace = true
+include_dir.workspace = true
 pd-core = { path = "../pd-core" }
 pd-models = { path = "../pd-models" }
 pd-media = { path = "../pd-media" }

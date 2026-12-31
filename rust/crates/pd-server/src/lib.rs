@@ -6,6 +6,7 @@
 //! - Transparently proxies remaining `/api/*` requests to the loopback Python AI-worker.
 //! - Optionally enforces `X-API-Token` on non-loopback (Wi-Fi LAN) requests.
 
+pub mod embedded;
 pub mod routes_stage2b;
 pub mod routes_stage3;
 
@@ -33,7 +34,6 @@ use std::time::Duration;
 use tokio::net::TcpListener;
 use tokio::sync::Notify;
 use tower_http::cors::{Any, CorsLayer};
-use tower_http::services::ServeDir;
 use tower_http::trace::TraceLayer;
 
 const API_TOKEN_HEADER: &str = "x-api-token";
@@ -178,10 +178,13 @@ pub fn build_router(state: AppState) -> Router {
         .route("/open-folder", post(routes_stage3::api_open_folder))
         .route("/{*rest}", any(proxy_to_worker));
 
-    // To avoid split-brain between Rust SessionStore and Python SessionStore while session-mutating
-    // AI routes still live in the Python worker, serve native session/project/logs/media routes directly
-    // when the worker is disabled (pure Rust mode).
-    if matches!(state.config.worker_mode, pd_core::WorkerMode::Disabled) {
+    // Serve native session/project/media/export routes whenever the worker is disabled OR
+    // when running standalone without `backend/ai_worker.py` on disk. This ensures double-clicking
+    // a single `pd-tauri.exe` from any empty folder works out of the box without Python.
+    let use_native_sessions = matches!(state.config.worker_mode, pd_core::WorkerMode::Disabled)
+        || (matches!(state.config.worker_mode, pd_core::WorkerMode::Managed)
+            && !paths.ai_worker_script.is_file());
+    if use_native_sessions {
         api_router = api_router
             .route("/sessions", post(api_create_session))
             .route("/sessions/{sid}", get(api_get_session))
@@ -256,7 +259,7 @@ pub fn build_router(state: AppState) -> Router {
         lan_auth_middleware,
     ));
 
-    let mut router = Router::new()
+    let router = Router::new()
         .route("/", get(serve_index))
         .route("/styles.css", get(serve_styles_css))
         .route("/app.js", get(serve_app_js))
@@ -265,20 +268,11 @@ pub fn build_router(state: AppState) -> Router {
         .route("/motion.css", get(serve_motion_css))
         .route("/ui-kit.js", get(serve_ui_kit_js))
         .route("/hq-models/{filename}", get(serve_hq_or_fallback_model))
+        .route("/assets/{*path}", get(serve_assets_subpath))
+        .route("/models/{*path}", get(serve_models_subpath))
+        .route("/hq-textures/{*path}", get(serve_hq_textures_subpath))
+        .route("/static/{*path}", get(serve_static_subpath))
         .nest("/api", api_router);
-
-    if paths.assets_dir.is_dir() {
-        router = router.nest_service("/assets", ServeDir::new(&paths.assets_dir));
-    }
-    if paths.models_dir.is_dir() {
-        router = router.nest_service("/models", ServeDir::new(&paths.models_dir));
-    }
-    if paths.hq_textures_dir.is_dir() {
-        router = router.nest_service("/hq-textures", ServeDir::new(&paths.hq_textures_dir));
-    }
-    if paths.frontend_dir.is_dir() {
-        router = router.nest_service("/static", ServeDir::new(&paths.frontend_dir));
-    }
 
     let cors = CorsLayer::new()
         .allow_origin(Any)
@@ -319,56 +313,159 @@ pub async fn serve(listener: TcpListener, router: Router, handle: ServerHandle) 
 // ---------------------------------------------------------------------------
 
 async fn serve_index(State(state): State<AppState>) -> Response {
-    let path = state.config.paths.frontend_dir.join("index.html");
-    if path.is_file() {
-        serve_file_no_cache(path, "text/html; charset=utf-8").await
-    } else {
-        Json(json!({
-            "status": "ok",
-            "message": "ProjectDesign App API (frontend not built yet)"
-        }))
-        .into_response()
-    }
+    serve_frontend_asset(
+        state.config.paths.frontend_dir.join("index.html"),
+        "index.html",
+        "text/html; charset=utf-8",
+    )
+    .await
 }
 
 async fn serve_styles_css(State(state): State<AppState>) -> Response {
-    serve_file_no_cache(state.config.paths.frontend_dir.join("styles.css"), "text/css; charset=utf-8").await
+    serve_frontend_asset(
+        state.config.paths.frontend_dir.join("styles.css"),
+        "styles.css",
+        "text/css; charset=utf-8",
+    )
+    .await
 }
 
 async fn serve_app_js(State(state): State<AppState>) -> Response {
-    serve_file_no_cache(
+    serve_frontend_asset(
         state.config.paths.frontend_dir.join("app.js"),
+        "app.js",
         "application/javascript; charset=utf-8",
     )
     .await
 }
 
 async fn serve_scene3d_js(State(state): State<AppState>) -> Response {
-    serve_file_no_cache(
+    serve_frontend_asset(
         state.config.paths.frontend_dir.join("scene3d.js"),
+        "scene3d.js",
         "application/javascript; charset=utf-8",
     )
     .await
 }
 
 async fn serve_manifest_json(State(state): State<AppState>) -> Response {
-    serve_file_no_cache(
+    serve_frontend_asset(
         state.config.paths.frontend_dir.join("manifest.json"),
+        "manifest.json",
         "application/manifest+json; charset=utf-8",
     )
     .await
 }
 
 async fn serve_motion_css(State(state): State<AppState>) -> Response {
-    serve_file_no_cache(state.config.paths.frontend_dir.join("motion.css"), "text/css; charset=utf-8").await
+    serve_frontend_asset(
+        state.config.paths.frontend_dir.join("motion.css"),
+        "motion.css",
+        "text/css; charset=utf-8",
+    )
+    .await
 }
 
 async fn serve_ui_kit_js(State(state): State<AppState>) -> Response {
-    serve_file_no_cache(
+    serve_frontend_asset(
         state.config.paths.frontend_dir.join("ui-kit.js"),
+        "ui-kit.js",
         "application/javascript; charset=utf-8",
     )
     .await
+}
+
+async fn serve_assets_subpath(
+    State(state): State<AppState>,
+    Path(sub): Path<String>,
+) -> Response {
+    serve_frontend_subpath(&state.config.paths.assets_dir, "assets", &sub, "public, max-age=3600").await
+}
+
+async fn serve_models_subpath(
+    State(state): State<AppState>,
+    Path(sub): Path<String>,
+) -> Response {
+    serve_frontend_subpath(&state.config.paths.models_dir, "models", &sub, "public, max-age=3600").await
+}
+
+async fn serve_static_subpath(
+    State(state): State<AppState>,
+    Path(sub): Path<String>,
+) -> Response {
+    serve_frontend_subpath(&state.config.paths.frontend_dir, "", &sub, "no-cache").await
+}
+
+async fn serve_hq_textures_subpath(
+    State(state): State<AppState>,
+    Path(sub): Path<String>,
+) -> Response {
+    if let Some(clean) = sanitize_rel_subpath(&sub) {
+        let disk_path = state.config.paths.hq_textures_dir.join(&clean);
+        if disk_path.is_file() {
+            if let Ok(bytes) = tokio::fs::read(&disk_path).await {
+                return build_asset_response(bytes, embedded::content_type_for_path(&clean), "public, max-age=3600");
+            }
+        }
+        if let Some(bytes) = embedded::get_hq_texture_file(&clean) {
+            return build_asset_response(
+                bytes.to_vec(),
+                embedded::content_type_for_path(&clean),
+                "public, max-age=3600",
+            );
+        }
+    }
+    (StatusCode::NOT_FOUND, Json(json!({ "detail": "Texture not found" }))).into_response()
+}
+
+async fn serve_frontend_subpath(
+    disk_root: &std::path::Path,
+    embed_prefix: &str,
+    sub: &str,
+    cache_control: &'static str,
+) -> Response {
+    if let Some(clean) = sanitize_rel_subpath(sub) {
+        let disk_path = disk_root.join(&clean);
+        if disk_path.is_file() {
+            if let Ok(bytes) = tokio::fs::read(&disk_path).await {
+                return build_asset_response(bytes, embedded::content_type_for_path(&clean), cache_control);
+            }
+        }
+        let embed_key = if embed_prefix.is_empty() {
+            clean.clone()
+        } else {
+            format!("{embed_prefix}/{clean}")
+        };
+        if let Some(bytes) = embedded::get_frontend_file(&embed_key) {
+            return build_asset_response(
+                bytes.to_vec(),
+                embedded::content_type_for_path(&clean),
+                cache_control,
+            );
+        }
+    }
+    (StatusCode::NOT_FOUND, Json(json!({ "detail": "Asset not found" }))).into_response()
+}
+
+fn sanitize_rel_subpath(sub: &str) -> Option<String> {
+    let trimmed = sub.trim().trim_start_matches(['/', '\\']);
+    if trimmed.is_empty() {
+        return None;
+    }
+    let normalized = trimmed.replace('\\', "/");
+    if normalized.split('/').any(|s| s.is_empty() || s == "." || s == "..") {
+        return None;
+    }
+    Some(normalized)
+}
+
+fn build_asset_response(bytes: Vec<u8>, content_type: &'static str, cache_control: &'static str) -> Response {
+    Response::builder()
+        .status(StatusCode::OK)
+        .header(header::CONTENT_TYPE, content_type)
+        .header(header::CACHE_CONTROL, cache_control)
+        .body(Body::from(bytes))
+        .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
 }
 
 async fn serve_hq_or_fallback_model(
@@ -396,48 +493,45 @@ async fn serve_hq_or_fallback_model(
     };
 
     let hq_path = state.config.paths.hq_models_dir.join(safe_name);
-    let fb_path = state.config.paths.models_dir.join(safe_name);
-    let chosen = if hq_path.is_file() {
-        hq_path
-    } else if fb_path.is_file() {
-        fb_path
-    } else {
-        return (
-            StatusCode::NOT_FOUND,
-            Json(json!({ "detail": format!("Model '{safe_name}' not found") })),
-        )
-            .into_response();
-    };
-
-    match tokio::fs::read(&chosen).await {
-        Ok(bytes) => Response::builder()
-            .status(StatusCode::OK)
-            .header(header::CONTENT_TYPE, "model/gltf-binary")
-            .header(header::CACHE_CONTROL, "public, max-age=3600")
-            .body(Body::from(bytes))
-            .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response()),
-        Err(_) => (
-            StatusCode::NOT_FOUND,
-            Json(json!({ "detail": format!("Model '{safe_name}' unreadable") })),
-        )
-            .into_response(),
+    if hq_path.is_file() {
+        if let Ok(bytes) = tokio::fs::read(&hq_path).await {
+            return build_asset_response(bytes, "model/gltf-binary", "public, max-age=3600");
+        }
     }
+    let fb_path = state.config.paths.models_dir.join(safe_name);
+    if fb_path.is_file() {
+        if let Ok(bytes) = tokio::fs::read(&fb_path).await {
+            return build_asset_response(bytes, "model/gltf-binary", "public, max-age=3600");
+        }
+    }
+    if let Some(bytes) = embedded::get_frontend_file(&format!("models/{safe_name}")) {
+        return build_asset_response(bytes.to_vec(), "model/gltf-binary", "public, max-age=3600");
+    }
+    (
+        StatusCode::NOT_FOUND,
+        Json(json!({ "detail": format!("Model '{safe_name}' not found") })),
+    )
+        .into_response()
 }
 
-async fn serve_file_no_cache(path: PathBuf, content_type: &'static str) -> Response {
-    match tokio::fs::read(&path).await {
-        Ok(bytes) => Response::builder()
-            .status(StatusCode::OK)
-            .header(header::CONTENT_TYPE, content_type)
-            .header(header::CACHE_CONTROL, "no-cache")
-            .body(Body::from(bytes))
-            .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response()),
-        Err(_) => (
-            StatusCode::NOT_FOUND,
-            Json(json!({ "detail": format!("File not found: {}", path.display()) })),
-        )
-            .into_response(),
+async fn serve_frontend_asset(
+    disk_path: PathBuf,
+    embed_key: &'static str,
+    content_type: &'static str,
+) -> Response {
+    if disk_path.is_file() {
+        if let Ok(bytes) = tokio::fs::read(&disk_path).await {
+            return build_asset_response(bytes, content_type, "no-cache");
+        }
     }
+    if let Some(bytes) = embedded::get_frontend_file(embed_key) {
+        return build_asset_response(bytes.to_vec(), content_type, "no-cache");
+    }
+    (
+        StatusCode::NOT_FOUND,
+        Json(json!({ "detail": format!("File not found: {embed_key}") })),
+    )
+        .into_response()
 }
 
 // ---------------------------------------------------------------------------
